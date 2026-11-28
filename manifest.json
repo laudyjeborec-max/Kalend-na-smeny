@@ -1,0 +1,10 @@
+{
+  "name": "Kalendář směn",
+  "short_name": "Směny",
+  "lang": "cs",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#202328",
+  "theme_color": "#292d32",
+  "icons": []
+}

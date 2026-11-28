@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#292d32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalendář směn">
+<link rel="manifest" href="manifest.json">
+<title>Kalendář směn</title>
+<style>
+:root{color-scheme:dark;--bg:#202328;--panel:#2b3036;--panel2:#343a42;--line:#454c55;--text:#f4f5f6;--muted:#aeb5bd;--green:#287d58;--red:#a64b50;--blue:#356d9e;--orange:#b8752e;--gray:#555d66}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(22px + env(safe-area-inset-bottom))}
+main{max-width:620px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 2px 12px}.top h1{font-size:23px;margin:0;font-weight:750}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}button{cursor:pointer}button:active{transform:scale(.98)}.nav{display:flex;align-items:center;gap:8px}.nav button{font-size:20px;padding:8px 13px}.month{font-weight:700;min-width:132px;text-align:center;text-transform:capitalize}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:13px;margin:10px 0}
+.weekdays,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekdays div{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
+.day{min-height:68px;border:1px solid #444b54;border-radius:10px;background:#30353c;padding:6px 3px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0}
+.day .num{font-size:13px;font-weight:650}.day .tag{font-size:10px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.day.other{opacity:.35}.day.today{outline:2px solid #d5d9de;outline-offset:-2px}
+.day.morning{background:var(--green);border-color:#39966d}.day.afternoon{background:var(--orange);border-color:#d4934d}.day.night{background:var(--blue);border-color:#5289b8}.day.extra{background:var(--red);border-color:#c26469}
+.legend{display:flex;flex-wrap:wrap;gap:8px 13px;margin:12px 2px 2px;color:var(--muted);font-size:12px}.legend span{display:flex;align-items:center;gap:5px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{font-size:14px}.primary{background:#46515d;border-color:#697582}.muted{color:var(--muted);font-size:12px;line-height:1.45}
+h2{font-size:16px;margin:0 0 10px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.row label{font-size:14px;color:#d9dde1}.row select{min-width:115px}
+.full{width:100%}.danger{background:#50383b;border-color:#805157}.hidden{display:none!important}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(92vw,390px);padding:18px}dialog::backdrop{background:#0009}dialog h2{margin-bottom:5px}.dialog-actions{display:flex;gap:8px;margin-top:16px}.dialog-actions button{flex:1}
+input[type=number]{width:75px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:white;padding:10px;font:inherit}
+@media(min-width:500px){.day{min-height:78px}.day .num{font-size:14px}.day .tag{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><h1>Kalendář směn</h1><div class="sub">Jednoduchý plán směn · ukládá se v telefonu</div></div><button id="todayBtn">Dnes</button></header>
+<section class="panel">
+ <div class="nav"><button id="prev" aria-label="Předchozí měsíc">‹</button><div class="month" id="monthLabel"></div><button id="next" aria-label="Další měsíc">›</button></div>
+ <div class="weekdays"><div>Po</div><div>Út</div><div>St</div><div>Čt</div><div>Pá</div><div>So</div><div>Ne</div></div>
+ <div class="calendar" id="calendar"></div>
+ <div class="legend">
+  <span><i class="dot" style="background:var(--green)"></i>Ranní</span>
+  <span><i class="dot" style="background:var(--orange)"></i>Odpolední</span>
+  <span><i class="dot" style="background:var(--blue)"></i>Noční</span>
+  <span><i class="dot" style="background:var(--red)"></i>Extrašichta</span>
+ </div>
+</section>
+<section class="panel">
+ <h2>Kopírování týdne</h2>
+ <div class="row"><label for="weeks">Vložit vybraný týden za</label><div><select id="weeks"><option value="1">1 týden</option><option value="2">2 týdny</option><option value="3">3 týdny</option><option value="4">4 týdny</option><option value="5">5 týdnů</option><option value="6">6 týdnů</option><option value="7">7 týdnů</option><option value="8" selected>8 týdnů</option><option value="9">9 týdnů</option><option value="10">10 týdnů</option></select></div></div>
+ <div class="actions"><button class="primary" id="copyWeek">Zkopírovat týden</button><button id="pasteWeek">Vložit do cílového týdne</button></div>
+ <p class="muted" id="weekInfo">Vyber den v kalendáři. Týden se bere od pondělí do neděle.</p>
+</section>
+<section class="panel">
+ <h2>Uložení a záloha</h2>
+ <p class="muted">Směny se ukládají automaticky do tohoto iPhonu a zůstanou dostupné i bez internetu. Záloha slouží pro přenos do jiného telefonu.</p>
+ <div class="actions"><button id="exportBtn">Stáhnout zálohu</button><button id="importBtn">Obnovit zálohu</button></div>
+ <input id="importFile" type="file" accept="application/json" class="hidden">
+ <p class="muted" id="saveStatus">Automatické ukládání zapnuto.</p>
+</section>
+</main>
+<dialog id="shiftDialog">
+ <h2 id="dialogTitle">Vybrat směnu</h2><p class="muted">Klepnutím vybarvíš celé políčko dne.</p>
+ <div class="row"><label for="shiftSelect">Směna</label><select id="shiftSelect"><option value="">Bez směny</option><option value="morning">Ranní</option><option value="afternoon">Odpolední</option><option value="night">Noční</option><option value="extra">Extrašichta</option></select></div>
+ <div class="dialog-actions"><button id="cancelDialog">Zrušit</button><button class="primary" id="saveShift">Uložit</button></div>
+</dialog>
+<script>
+const KEY='kalendar-smen-v1';
+const names={morning:'RANNÍ',afternoon:'ODPOLEDNÍ',night:'NOČNÍ',extra:'EXTRA'};
+let shifts={};try{shifts=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){shifts={}}
+let view=new Date();view.setDate(1);let selectedDate=null;let copiedWeek=null;
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const monday=d=>{let x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+function save(){localStorage.setItem(KEY,JSON.stringify(shifts));$('saveStatus').textContent='Uloženo v tomto iPhonu · '+new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});}
+function render(){
+ $('monthLabel').textContent=view.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'});
+ const first=new Date(view.getFullYear(),view.getMonth(),1), start=monday(first), today=key(new Date());
+ const cal=$('calendar');cal.innerHTML='';
+ for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let k=key(d),v=shifts[k]||'',b=document.createElement('button');b.className='day'+(d.getMonth()!==view.getMonth()?' other':'')+(k===today?' today':'')+(v?' '+v:'');b.type='button';
+ let n=document.createElement('span');n.className='num';n.textContent=d.getDate();b.appendChild(n);
+ if(v){let t=document.createElement('span');t.className='tag';t.textContent=names[v];b.appendChild(t)}
+ b.addEventListener('click',()=>openShift(k));cal.appendChild(b);
+ }
+ updateWeekInfo();
+}
+function openShift(k){selectedDate=k;$('dialogTitle').textContent=parse(k).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});$('shiftSelect').value=shifts[k]||'';$('shiftDialog').showModal()}
+$('cancelDialog').onclick=()=>$('shiftDialog').close();
+$('saveShift').onclick=()=>{let v=$('shiftSelect').value;if(v)shifts[selectedDate]=v;else delete shifts[selectedDate];save();$('shiftDialog').close();render()};
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$('todayBtn').onclick=()=>{view=new Date();view.setDate(1);render()};
+function updateWeekInfo(){if(!selectedDate){$('weekInfo').textContent='Vyber den v kalendáři. Týden se bere od pondělí do neděle.';return}let s=monday(parse(selectedDate));let e=new Date(s);e.setDate(e.getDate()+6);$('weekInfo').textContent='Vybraný týden: '+s.toLocaleDateString('cs-CZ')+' – '+e.toLocaleDateString('cs-CZ')+'.'}
+$('copyWeek').onclick=()=>{if(!selectedDate){alert('Nejdřív vyber den v týdnu, který chceš kopírovat.');return}let s=monday(parse(selectedDate));copiedWeek=[];for(let i=0;i<7;i++){let d=new Date(s);d.setDate(s.getDate()+i);copiedWeek.push(shifts[key(d)]||'')}alert('Týden je zkopírovaný. Vyber cílový den v týdnu, do kterého ho chceš vložit.')};
+$('pasteWeek').onclick=()=>{if(!copiedWeek){alert('Nejdřív zkopíruj týden.');return}if(!selectedDate){alert('Vyber den v cílovém týdnu.');return}let target=monday(parse(selectedDate));target.setDate(target.getDate()+Number($('weeks').value)*7);for(let i=0;i<7;i++){let d=new Date(target);d.setDate(target.getDate()+i);let k=key(d);if(copiedWeek[i])shifts[k]=copiedWeek[i];else delete shifts[k]}save();view=new Date(target.getFullYear(),target.getMonth(),1);render();alert('Týden byl vložen '+$('weeks').value+' týdnů po původním týdnu.')};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,shifts},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zaloha-kalendare-smen.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.shifts||typeof data.shifts!=='object')throw Error();shifts=data.shifts;save();render();alert('Záloha byla obnovena.')}catch(err){alert('Soubor zálohy není platný.')}e.target.value=''};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
