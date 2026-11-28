@@ -19,7 +19,7 @@ button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px
 .day{min-height:68px;border:1px solid #444b54;border-radius:10px;background:#30353c;padding:6px 3px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0}
 .day .num{font-size:13px;font-weight:650}.day .tag{font-size:10px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .day.other{opacity:.35}.day.today{outline:2px solid #d5d9de;outline-offset:-2px}
-.day.morning{background:var(--green);border-color:#39966d}.day.afternoon{background:var(--orange);border-color:#d4934d}.day.night{background:var(--blue);border-color:#5289b8}.day.extra{background:var(--red);border-color:#c26469}
+.day.morning{background:var(--green);border-color:#39966d}.day.afternoon{background:var(--red);border-color:#c26469}.day.night{background:var(--blue);border-color:#5289b8}.day.extra{background:var(--orange);border-color:#d4934d}
 .legend{display:flex;flex-wrap:wrap;gap:8px 13px;margin:12px 2px 2px;color:var(--muted);font-size:12px}.legend span{display:flex;align-items:center;gap:5px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{font-size:14px}.primary{background:#46515d;border-color:#697582}.muted{color:var(--muted);font-size:12px;line-height:1.45}
 h2{font-size:16px;margin:0 0 10px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.row label{font-size:14px;color:#d9dde1}.row select{min-width:115px}
@@ -38,9 +38,9 @@ input[type=number]{width:75px;background:var(--panel2);border:1px solid var(--li
  <div class="calendar" id="calendar"></div>
  <div class="legend">
   <span><i class="dot" style="background:var(--green)"></i>Ranní</span>
-  <span><i class="dot" style="background:var(--orange)"></i>Odpolední</span>
+  <span><i class="dot" style="background:var(--red)"></i>Odpolední</span>
   <span><i class="dot" style="background:var(--blue)"></i>Noční</span>
-  <span><i class="dot" style="background:var(--red)"></i>Extrašichta</span>
+  <span><i class="dot" style="background:var(--orange)"></i>Extrašichta</span>
  </div>
 </section>
 <section class="panel">
